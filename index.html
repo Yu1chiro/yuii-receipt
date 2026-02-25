@@ -6,80 +6,171 @@
     <title>Premium Digital Receipt Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        /* Sembunyikan scrollbar di preview tapi tetap bisa di-scroll */
+        body { 
+            font-family: "Roboto", sans-serif !important;
+            font-optical-sizing: auto;
+            font-style: normal;
+        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen text-gray-800">
+<body class="bg-white min-h-screen text-gray-800">
 
     <div class="max-w-7xl mx-auto px-4 py-8">
         <header class="mb-8 text-center lg:text-left">
             <h1 class="text-3xl font-bold text-gray-900 mb-3">Receipt Generator</h1>
-            <P class="text-xs text-gray">&copy; Yuii - 2026</P>
+            <p class="text-xs text-gray">&copy; Yuii - 2026</p>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
+
+            <!-- FORM -->
             <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <h2 class="text-xl font-semibold mb-6 border-b pb-4">Detail Pembayaran</h2>
                 
                 <form id="invoice-form" class="space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Faktur / Ref <span class="text-red-500">*</span></label>
-                            <input type="text" id="inv-number" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Contoh: INV-20260225-001" value="INV-1029384756">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Metode Pembayaran <span class="text-red-500">*</span></label>
-                            <select id="inv-method" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
-                                <option value="BCA">BCA Virtual Account</option>
-                                <option value="BRI">BRI BRIVA</option>
-                                <option value="MANDIRI">Mandiri Livin'</option>
-                                <option value="OVO">OVO Cash</option>
-                                <option value="BPD">BPD Bali / QRIS</option>
-                            </select>
+
+                    <!-- Merchant -->
+                    <div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Merchant</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Merchant <span class="text-red-500">*</span></label>
+                                <input type="text" id="merchant-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Nama toko / perusahaan" value="PT Contoh Merchant">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Merchant ID</label>
+                                <input type="text" id="merchant-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono text-sm" placeholder="MID-XXXXXXXX" value="MID-20260001">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Status Pembayaran <span class="text-red-500">*</span></label>
-                            <select id="inv-status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
-                                <option value="SUCCESS">Berhasil / Lunas</option>
-                                <option value="PENDING">Menunggu Pembayaran</option>
-                                <option value="FAILED">Gagal / Dibatalkan</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Produk / Event <span class="text-red-500">*</span></label>
-                            <input type="text" id="inv-product" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Masukkan nama item" value="Langganan Premium MVP 1 Bulan">
+                    <!-- Transaksi -->
+                    <div class="pt-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Transaksi</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Faktur / Order ID <span class="text-red-500">*</span></label>
+                                <input type="text" id="inv-number" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="INV-20260225-001" value="INV-20260225-001">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Transaction ID (Gateway)</label>
+                                <input type="text" id="transaction-id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono text-sm" placeholder="Auto-generate jika kosong">
+                                <p class="text-xs text-gray-400 mt-1">Kosongkan untuk auto-generate</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Metode Pembayaran <span class="text-red-500">*</span></label>
+                                <select id="inv-method" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
+                                    <option value="">Select</option>
+                                    <option value="BCA">BCA Virtual Account</option>
+                                    <option value="BRI">BRI BRIVA</option>
+                                    <option value="MANDIRI">Mandiri Livin'</option>
+                                    <option value="OVO">OVO Cash</option>
+                                    <option value="BPD">BPD Bali / QRIS</option>
+                                    <option value="GOPAY">GoPay</option>
+                                    <option value="DANA">DANA</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="VISA">Kartu Kredit Visa</option>
+                                    <option value="MASTERCARD">Kartu Kredit Mastercard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nomor VA / Kode Bayar</label>
+                                <input type="text" id="va-number" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono text-sm" placeholder="Misal: 88808 012 345 678">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Status Pembayaran <span class="text-red-500">*</span></label>
+                                <select id="inv-status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
+                                    <option value="">Select</option>
+                                    <option value="SUCCESS">Berhasil / Lunas</option>
+                                    <option value="PENDING">Menunggu Pembayaran</option>
+                                    <option value="FAILED">Gagal / Dibatalkan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Produk / Event <span class="text-red-500">*</span></label>
+                                <input type="text" id="inv-product" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Masukkan nama item" value="Pembelian Produk Digital">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Waktu Transaksi <span class="text-red-500">*</span></label>
+                                <input type="datetime-local" id="inv-timestamp" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Tenggat Waktu (Due Date)</label>
+                                <input type="datetime-local" id="inv-due" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu Transaksi <span class="text-red-500">*</span></label>
-                            <input type="datetime-local" id="inv-timestamp" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Tenggat Waktu (Due Date) <span class="text-red-500">*</span></label>
-                            <input type="datetime-local" id="inv-due" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    <!-- Pembeli -->
+                    <div class="pt-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Informasi Pembeli</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Pembeli <span class="text-red-500">*</span></label>
+                                <input type="text" id="buyer-name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Nama lengkap" value="Budi Santoso">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Pembeli</label>
+                                <input type="email" id="buyer-email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="email@contoh.com" value="budi@email.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">No. Telepon</label>
+                                <input type="text" id="buyer-phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-mono text-sm" placeholder="08xxxxxxxxxx" value="081234567890">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Kota</label>
+                                <input type="text" id="buyer-city" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Jakarta, Indonesia" value="Jakarta, Indonesia">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp) <span class="text-red-500">*</span></label>
-                            <input type="number" id="inv-price" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="150000" value="150000">
+                    <!-- Harga -->
+                    <div class="pt-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Rincian Harga</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Harga / Subtotal (Rp) <span class="text-red-500">*</span></label>
+                                <input type="number" id="inv-price" required min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="150000" value="150000">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Pajak PPN (Rp) <span class="text-gray-400 text-xs">(Opsional)</span></label>
+                                <input type="number" id="inv-tax" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="0" value="16500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Biaya Admin (Rp) <span class="text-gray-400 text-xs">(Opsional)</span></label>
+                                <input type="number" id="inv-admin-fee" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="0" value="2500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Diskon (Rp) <span class="text-gray-400 text-xs">(Opsional)</span></label>
+                                <input type="number" id="inv-discount" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="0" value="0">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Kode Promo <span class="text-gray-400 text-xs">(Opsional)</span></label>
+                                <input type="text" id="inv-promo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Misal: HEMAT10">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Pajak (Rp) <span class="text-gray-400 text-xs">(Opsional)</span></label>
-                            <input type="number" id="inv-tax" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Misal: 16500" value="16500">
+                    </div>
+
+                    <!-- Catatan -->
+                    <div class="pt-2">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Lainnya</p>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Catatan <span class="text-gray-400 text-xs">(Opsional)</span></label>
+                                <textarea id="inv-notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition resize-none" placeholder="Catatan untuk pembeli">Terima kasih atas pembayaran Anda.</textarea>
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="show-qr" checked class="w-4 h-4 accent-blue-600">
+                                <span class="text-sm text-gray-700">Tampilkan QR Code verifikasi</span>
+                            </label>
                         </div>
                     </div>
 
@@ -94,192 +185,339 @@
                 </form>
             </div>
 
+            <!-- PREVIEW -->
             <div class="lg:col-span-5 flex justify-center">
                 <div class="w-full max-w-[400px]">
                     <div class="sticky top-8">
                         <h3 class="text-center text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">Live Preview</h3>
-                        
-                        <div id="receipt-preview" class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden relative border border-gray-100 pb-8">
-                            
-                            <div class="bg-gray-50 pt-8 pb-4 px-6 text-center border-b border-gray-100">
-                                <img id="preview-logo" src="" alt="Merchant Logo" class="h-10 mx-auto object-contain mb-4">
+
+                        <div id="receipt-preview" class="bg-white overflow-hidden relative pb-8">
+
+                            <!-- Header -->
+                            <div class="bg-white pt-8 pb-4 px-6 text-center">
+                                <img id="preview-logo" src="" alt="Logo" class="h-10 mx-auto object-contain mb-4" style="display:none;">
                                 <h2 class="text-lg font-bold text-gray-800">Bukti Pembayaran</h2>
-                                <p class="text-xs text-gray-500 mt-1" id="preview-date-header">25 Feb 2026, 14:30 WIB</p>
+                                <p id="preview-merchant-name" class="text-sm font-medium text-gray-600 mt-1">PT Contoh Merchant</p>
+                                <p class="text-xs text-gray-400 mt-1" id="preview-date-header">—</p>
                             </div>
 
-                            <div class="px-6 py-6">
-                                <div class="text-center mb-8">
-                                    <div id="preview-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3">
-                                        </div>
+                            <!-- Status + Total -->
+                            <div class="px-6 py-4">
+                                <div class="text-center mb-6">
+                                    <div id="preview-status-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3"></div>
                                     <p class="text-sm text-gray-500 mb-1">Total Pembayaran</p>
                                     <h3 id="preview-total" class="text-3xl font-bold text-gray-900 tracking-tight">Rp 0</h3>
+                                    <p id="preview-promo-label" class="text-xs text-green-600 font-semibold mt-1" style="display:none;"></p>
                                 </div>
 
-                                <hr class="border-dashed border-gray-300 mb-6">
+                                <hr class="border-dashed border-gray-300 mb-5">
 
-                                <div class="space-y-4">
+                                <!-- Detail Transaksi -->
+                                <div class="space-y-3 mb-5">
                                     <h4 class="text-sm font-semibold text-gray-900 mb-2">Rincian Transaksi</h4>
-                                    
                                     <div class="flex justify-between items-start text-sm">
-                                        <span class="text-gray-500">Nomor Referensi</span>
-                                        <span id="preview-ref" class="font-medium text-gray-900 text-right break-all ml-4">INV-1029384756</span>
+                                        <span class="text-gray-500">Order ID</span>
+                                        <span id="preview-ref" class="font-medium text-gray-900 text-right break-all ml-4">—</span>
+                                    </div>
+                                    <div class="flex justify-between items-start text-sm">
+                                        <span class="text-gray-500 flex-shrink-0">Transaction ID</span>
+                                        <span id="preview-txn-id" class="font-medium text-gray-900 text-right break-all ml-4 font-mono" style="font-size:11px;">—</span>
+                                    </div>
+                                    <div class="flex justify-between items-start text-sm">
+                                        <span class="text-gray-500">Merchant ID</span>
+                                        <span id="preview-mid" class="font-medium text-gray-900 text-right font-mono text-xs">—</span>
                                     </div>
                                     <div class="flex justify-between items-start text-sm">
                                         <span class="text-gray-500">Metode</span>
-                                        <span id="preview-method-text" class="font-medium text-gray-900 text-right">BCA Virtual Account</span>
+                                        <span id="preview-method-text" class="font-medium text-gray-900 text-right">—</span>
+                                    </div>
+                                    <div id="preview-va-row" class="flex justify-between items-start text-sm" style="display:none;">
+                                        <span class="text-gray-500">No. VA / Kode</span>
+                                        <span id="preview-va" class="font-bold text-blue-600 text-right font-mono">—</span>
                                     </div>
                                     <div class="flex justify-between items-start text-sm">
                                         <span class="text-gray-500">Tenggat Waktu</span>
-                                        <span id="preview-due" class="font-medium text-gray-900 text-right">26 Feb 2026, 14:30 WIB</span>
+                                        <span id="preview-due" class="font-medium text-gray-900 text-right">—</span>
                                     </div>
                                 </div>
 
+                                <hr class="border-dashed border-gray-300 mb-5">
+
+                                <!-- Info Pembeli -->
+                                <div class="space-y-3 mb-5">
+                                    <h4 class="text-sm font-semibold text-gray-900 mb-2">Informasi Pembeli</h4>
+                                    <div class="flex justify-between items-start text-sm">
+                                        <span class="text-gray-500">Nama</span>
+                                        <span id="preview-buyer-name" class="font-medium text-gray-900 text-right">—</span>
+                                    </div>
+                                    <div class="flex justify-between items-start text-sm">
+                                        <span class="text-gray-500">Email</span>
+                                        <span id="preview-buyer-email" class="font-medium text-gray-900 text-right" style="font-size:12px;">—</span>
+                                    </div>
+                                    <div class="flex justify-between items-start text-sm">
+                                        <span class="text-gray-500">Telepon</span>
+                                        <span id="preview-buyer-phone" class="font-medium text-gray-900 text-right font-mono">—</span>
+                                    </div>
+                                </div>
+
+                                <hr class="border-dashed border-gray-300 mb-5">
+
+                                <!-- Rincian Produk -->
                                 <div class="mt-6 mb-6">
                                     <h4 class="text-sm font-semibold text-gray-900 mb-2">Rincian Produk</h4>
                                     <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-3 text-sm">
                                         <div class="flex flex-col">
-                                            <span id="preview-product" class="font-medium text-gray-900">Nama Produk</span>
-                                            <div class="flex justify-between mt-1">
-                                                <span class="text-gray-500">Harga</span>
-                                                <span id="preview-price" class="text-gray-900">Rp 0</span>
-                                            </div>
+                                            <span id="preview-product" class="font-medium text-gray-900">—</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-500">Subtotal</span>
+                                            <span id="preview-price" class="text-gray-900">Rp 0</span>
+                                        </div>
+                                        <div id="preview-discount-row" class="flex justify-between" style="display:none;">
+                                            <span class="text-red-500">Diskon</span>
+                                            <span id="preview-discount" class="text-red-500">- Rp 0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-500">Pajak / PPN</span>
+                                            <span id="preview-tax" class="text-gray-900">Rp 0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-500">Biaya Admin</span>
+                                            <span id="preview-admin-fee" class="text-gray-900">Rp 0</span>
                                         </div>
                                         <div class="flex justify-between border-t border-gray-200 pt-2">
-                                            <span class="text-gray-500">Pajak / Biaya Admin</span>
-                                            <span id="preview-tax" class="text-gray-900">Rp 0</span>
+                                            <span class="font-semibold text-gray-900">Total</span>
+                                            <span id="preview-total-detail" class="font-bold text-gray-900">Rp 0</span>
                                         </div>
                                     </div>
                                 </div>
 
+                                <!-- Catatan -->
+                                <div id="preview-notes-section" class="mb-5" style="display:none;">
+                                    <div class="bg-yellow-50 border border-yellow-100 rounded-xl p-3">
+                                        <p class="text-xs font-semibold text-yellow-700 mb-1">Catatan</p>
+                                        <p id="preview-notes" class="text-xs text-yellow-800">—</p>
+                                    </div>
+                                </div>
+
+                                <!-- QR -->
+                                <div id="preview-qr-section" class="flex items-center gap-4 mb-2">
+                                    <div id="qr-container" class="flex-shrink-0"></div>
+                                    <div>
+                                        <p class="text-xs font-semibold text-gray-700 mb-1">Verifikasi Transaksi</p>
+                                        <p class="text-xs text-gray-400 leading-relaxed">Scan QR ini untuk memverifikasi keaslian bukti pembayaran.</p>
+                                    </div>
+                                </div>
+
                             </div>
-                            
+
+                            <!-- Footer -->
                             <div class="text-center px-6 mt-4">
-                                <p class="text-xs text-gray-400">&copy; 2026 automatic receipt</p>
+                                <p class="text-xs text-gray-400">&copy; 2026 automatic receipt &middot; <span id="preview-printed-at"></span></p>
                             </div>
-                            
-                            <div class="absolute bottom-0 left-0 right-0 h-2 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCI+PHBvbHlnb24gcG9pbnRzPSIwLDEwIDUsMCAxMCwxMCIgZmlsbD0iI2Y5ZmFmYiIvPjwvc3ZnPg==')] opacity-0"></div>
+
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 
     <script>
-        // Database Logo Merchant (Menggunakan link SVG Wikipedia/Wikimedia atau link statis terpercaya)
         const merchantLogos = {
             'BCA': 'https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg',
             'BRI': 'https://upload.wikimedia.org/wikipedia/commons/2/2e/BRI_2020.svg',
             'MANDIRI': 'https://upload.wikimedia.org/wikipedia/commons/a/ad/Bank_Mandiri_logo_2016.svg',
             'OVO': 'https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo_ovo_purple.svg',
-            'BPD': 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_BPD_Bali.png' // Alternatif menggunakan logo generik/regional
+            'BPD': 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_BPD_Bali.png',
+            'GOPAY': 'https://upload.wikimedia.org/wikipedia/commons/8/86/Gopay_logo.svg',
+            'DANA': 'https://upload.wikimedia.org/wikipedia/commons/7/72/Logo_dana_blue.svg',
+            'VISA': 'https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png',
+            'MASTERCARD': 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg',
         };
 
         const statusConfig = {
-            'SUCCESS': { text: 'Berhasil', class: 'bg-green-100 text-green-700' },
+            'SUCCESS': { text: 'Berhasil / Lunas',    class: 'bg-green-100 text-green-700' },
             'PENDING': { text: 'Menunggu Pembayaran', class: 'bg-yellow-100 text-yellow-700' },
-            'FAILED': { text: 'Dibatalkan', class: 'bg-red-100 text-red-700' }
+            'FAILED':  { text: 'Gagal / Dibatalkan',  class: 'bg-red-100 text-red-700' }
         };
 
-        // Format Mata Uang Rupiah
-        const formatRupiah = (angka) => {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
-            }).format(angka || 0);
+        const methodLabels = {
+            'BCA':'BCA Virtual Account','BRI':'BRI BRIVA','MANDIRI':'Mandiri Livin\'',
+            'OVO':'OVO Cash','BPD':'BPD Bali / QRIS','GOPAY':'GoPay',
+            'DANA':'DANA','QRIS':'QRIS','VISA':'Kartu Kredit Visa','MASTERCARD':'Kartu Kredit Mastercard'
         };
 
-        // Format Tanggal
-        const formatDate = (dateString) => {
-            if (!dateString) return '-';
-            const date = new Date(dateString);
-            return date.toLocaleDateString('id-ID', {
-                day: 'numeric', month: 'short', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            }) + ' WITA';
+        const formatRupiah = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n || 0);
+
+        const formatDate = (s) => {
+            if (!s) return '—';
+            return new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WITA';
         };
 
-        // Set default datetime to now and +1 day for due date
-        window.onload = () => {
-            const now = new Date();
-            // Sesuaikan offset timezone untuk input datetime-local
-            const tzOffset = now.getTimezoneOffset() * 60000;
-            const localISOTime = (new Date(now - tzOffset)).toISOString().slice(0, 16);
-            
-            document.getElementById('inv-timestamp').value = localISOTime;
-            
-            const tomorrow = new Date(now.getTime() + (24 * 60 * 60 * 1000));
-            const tomorrowLocal = (new Date(tomorrow - tzOffset)).toISOString().slice(0, 16);
-            document.getElementById('inv-due').value = tomorrowLocal;
+        const genTxnId = () => 'TXN-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+        let _autoTxnId = genTxnId();
 
-            updatePreview(); // Trigger update pertama kali
-        };
-
-        // Fungsi Update Preview Realtime
-        function updatePreview() {
-            // Get values
-            const method = document.getElementById('inv-method').value;
-            const status = document.getElementById('inv-status').value;
-            const price = parseFloat(document.getElementById('inv-price').value) || 0;
-            const tax = parseFloat(document.getElementById('inv-tax').value) || 0;
-            
-            // Update Text Data
-            document.getElementById('preview-ref').innerText = document.getElementById('inv-number').value || '-';
-            document.getElementById('preview-product').innerText = document.getElementById('inv-product').value || '-';
-            
-            const methodSelect = document.getElementById('inv-method');
-            document.getElementById('preview-method-text').innerText = methodSelect.options[methodSelect.selectedIndex].text;
-
-            document.getElementById('preview-date-header').innerText = formatDate(document.getElementById('inv-timestamp').value);
-            document.getElementById('preview-due').innerText = formatDate(document.getElementById('inv-due').value);
-
-            // Update Logo
-            document.getElementById('preview-logo').src = merchantLogos[method];
-
-            // Update Status Badge
-            const badge = document.getElementById('preview-status-badge');
-            badge.className = `inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3 ${statusConfig[status].class}`;
-            badge.innerText = statusConfig[status].text;
-
-            // Update Nominal
-            document.getElementById('preview-price').innerText = formatRupiah(price);
-            document.getElementById('preview-tax').innerText = formatRupiah(tax);
-            document.getElementById('preview-total').innerText = formatRupiah(price + tax);
+        function generateQR(text) {
+            const el = document.getElementById('qr-container');
+            el.innerHTML = '';
+            try {
+                new QRCode(el, { text: text || '—', width: 72, height: 72, colorDark: '#111827', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            } catch(e) {}
         }
 
-        // Attach Event Listeners ke semua input
-        const inputs = document.querySelectorAll('input, select');
-        inputs.forEach(input => {
-            input.addEventListener('input', updatePreview);
+        window.onload = () => {
+            const now = new Date();
+            const tzOffset = now.getTimezoneOffset() * 60000;
+            document.getElementById('inv-timestamp').value = new Date(now - tzOffset).toISOString().slice(0, 16);
+            const tomorrow = new Date(now.getTime() + 86400000);
+            document.getElementById('inv-due').value = new Date(tomorrow - tzOffset).toISOString().slice(0, 16);
+            updatePreview();
+        };
+
+        function updatePreview() {
+            const g = id => document.getElementById(id);
+
+            const merchantName = g('merchant-name').value || 'Merchant';
+            const merchantId   = g('merchant-id').value || '—';
+            const orderID      = g('inv-number').value || '—';
+            const txnId        = g('transaction-id').value.trim() || _autoTxnId;
+            const method       = g('inv-method').value;
+            const vaNumber     = g('va-number').value.trim();
+            const status       = g('inv-status').value;
+            const product      = g('inv-product').value || '—';
+            const timestamp    = g('inv-timestamp').value;
+            const due          = g('inv-due').value;
+            const price        = parseFloat(g('inv-price').value) || 0;
+            const tax          = parseFloat(g('inv-tax').value) || 0;
+            const adminFee     = parseFloat(g('inv-admin-fee').value) || 0;
+            const discount     = parseFloat(g('inv-discount').value) || 0;
+            const promo        = g('inv-promo').value.trim();
+            const buyerName    = g('buyer-name').value || '—';
+            const buyerEmail   = g('buyer-email').value;
+            const buyerPhone   = g('buyer-phone').value;
+            const notes        = g('inv-notes').value.trim();
+            const showQr       = g('show-qr').checked;
+
+            const total = price + tax + adminFee - discount;
+
+            // Header
+            g('preview-merchant-name').textContent = merchantName;
+            g('preview-date-header').textContent = formatDate(timestamp);
+
+            // Logo
+            const logoEl = g('preview-logo');
+            if (merchantLogos[method]) {
+                logoEl.src = merchantLogos[method];
+                logoEl.style.display = 'block';
+            } else {
+                logoEl.style.display = 'none';
+            }
+
+            // Status badge
+            const badge = g('preview-status-badge');
+            if (status && statusConfig[status]) {
+                badge.className = `inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3 ${statusConfig[status].class}`;
+                badge.textContent = statusConfig[status].text;
+            } else {
+                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-semibold mb-3 bg-gray-100 text-gray-400';
+                badge.textContent = '— Pilih Status —';
+            }
+
+            // Total
+            g('preview-total').textContent = formatRupiah(total);
+
+            // Promo
+            const promoEl = g('preview-promo-label');
+            if (promo) {
+                promoEl.style.display = 'block';
+                promoEl.textContent = '🏷 Kode promo: ' + promo.toUpperCase();
+            } else {
+                promoEl.style.display = 'none';
+            }
+
+            // Transaksi
+            g('preview-ref').textContent = orderID;
+            g('preview-txn-id').textContent = txnId;
+            g('preview-mid').textContent = merchantId;
+            g('preview-method-text').textContent = methodLabels[method] || (method || '—');
+
+            const vaRow = g('preview-va-row');
+            if (vaNumber) {
+                vaRow.style.display = 'flex';
+                g('preview-va').textContent = vaNumber;
+            } else {
+                vaRow.style.display = 'none';
+            }
+
+            g('preview-due').textContent = due ? formatDate(due) : '—';
+
+            // Pembeli
+            g('preview-buyer-name').textContent = buyerName;
+            g('preview-buyer-email').textContent = buyerEmail || '—';
+            g('preview-buyer-phone').textContent = buyerPhone || '—';
+
+            // Produk & harga
+            g('preview-product').textContent = product;
+            g('preview-price').textContent = formatRupiah(price);
+            g('preview-tax').textContent = formatRupiah(tax);
+            g('preview-admin-fee').textContent = formatRupiah(adminFee);
+            g('preview-total-detail').textContent = formatRupiah(total);
+
+            const discountRow = g('preview-discount-row');
+            if (discount > 0) {
+                discountRow.style.display = 'flex';
+                g('preview-discount').textContent = '- ' + formatRupiah(discount);
+            } else {
+                discountRow.style.display = 'none';
+            }
+
+            // Catatan
+            const notesSection = g('preview-notes-section');
+            if (notes) {
+                notesSection.style.display = 'block';
+                g('preview-notes').textContent = notes;
+            } else {
+                notesSection.style.display = 'none';
+            }
+
+            // QR
+            const qrSection = g('preview-qr-section');
+            if (showQr) {
+                qrSection.style.display = 'flex';
+                const qrData = `TXN:${txnId}|ORDER:${orderID}|TOTAL:${total}|MID:${merchantId}|STATUS:${status}`;
+                generateQR(qrData);
+            } else {
+                qrSection.style.display = 'none';
+            }
+
+            // Printed at
+            g('preview-printed-at').textContent = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+        }
+
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', updatePreview);
+            el.addEventListener('change', updatePreview);
         });
 
-        // Fungsi Download PDF
         function downloadPDF() {
-            // Validasi Form menggunakan native HTML5 validation
             const form = document.getElementById('invoice-form');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
+            if (!form.checkValidity()) { form.reportValidity(); return; }
 
             const element = document.getElementById('receipt-preview');
             const noFaktur = document.getElementById('inv-number').value || 'invoice';
 
-            // Konfigurasi html2pdf
             const opt = {
-                margin:       [0.5, 0, 0, 0], // Margin atas sedikit
-                filename:     `Receipt-${noFaktur}.pdf`,
-                image:        { type: 'jpeg', quality: 1 },
-                html2canvas:  { scale: 3, useCORS: true, logging: false }, // Scale 3 agar tajam, useCORS agar logo luar bisa dirender
-                jsPDF:        { unit: 'in', format: 'a5', orientation: 'portrait' }
+                margin:      [0.5, 0, 0, 0],
+                filename:    `Receipt-${noFaktur}.pdf`,
+                image:       { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 3, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+                jsPDF:       { unit: 'in', format: 'a5', orientation: 'portrait' }
             };
 
-            // Tambahkan class sementara untuk styling PDF jika perlu
             element.classList.add('shadow-none', 'border-none');
-            
             html2pdf().set(opt).from(element).save().then(() => {
-                // Kembalikan class seperti semula setelah download
                 element.classList.remove('shadow-none', 'border-none');
             });
         }
